@@ -713,3 +713,28 @@ button.primary[data-busy="1"]{cursor:progress;filter:saturate(.85)}
 .ex-args{font-family:ui-monospace, "SFMono-Regular", Consolas, monospace; font-size:11.5px;
   color:var(--muted); overflow-wrap:anywhere}
 @media (max-width:560px){ .ex-list{grid-template-columns:1fr} }
+
+/* 12) 手机端：图表不再压到 300px，卡片内左右滑动查看完整图 */
+.h-scroll-hint{display:none; align-items:center; gap:6px; margin:8px 0 0;
+  font-size:11.5px; color:var(--muted)}
+@media (max-width:760px){
+  .h-scroll-hint{display:flex}
+  .live-grid, .m4-grid, .phase-grid, .rl-grid{
+    grid-template-columns:1fr;
+    overflow-x:auto; overflow-y:hidden;
+    -webkit-overflow-scrolling:touch;
+    scroll-snap-type:x proximity;
+    scrollbar-width:thin;
+    /* 右侧渐隐，暗示还有内容可滑 */
+    mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 18px),transparent 100%);
+    -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 18px),transparent 100%);
+  }
+  .live-grid > *, .m4-grid > *, .phase-grid > *, .rl-grid > *{
+    min-width:520px; scroll-snap-align:start;
+  }
+  .live-grid > .live-panel, .m4-grid > .m4-panel, .phase-grid > *, .rl-grid > *{
+    min-width:520px;
+  }
+  /* 触摸时把横向手势让给滚动容器，否则 svg 会吃掉滑动 */
+  .live-panel svg, .m4-panel svg, .rl-grid svg, .phase-grid canvas{touch-action:pan-x pan-y}
+}
