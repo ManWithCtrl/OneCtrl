@@ -596,3 +596,120 @@ button.ghost:hover{border-color:var(--accent)}
 .nyq-cycle-label{fill:#e07b39;font-size:9px;font-weight:600}
 
 #stabNote.warn{color:var(--warn);font-weight:600}
+
+/* ===== 界面细节：加载态 · 指标卡对齐 · 图片画框 · 键盘焦点（2026-12-13） =====
+   只做叠加修正，不改动上面的既有规则，方便回退（删除本段即可）。 */
+
+/* 1) 指标卡：等高 + 旧值说明贴底，数值列对齐 */
+.tiles{align-items:stretch}
+.tile{display:flex;flex-direction:column;min-height:98px}
+.tile .was{margin-top:auto}
+
+/* 2) 加载骨架：点击后先占位，避免“页面没反应”的错觉 */
+.skel-wrap{margin-bottom:14px}
+.skel-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));
+  gap:12px;margin-bottom:14px}
+.skel-wrap .skel{border:1px solid var(--line);
+  background:linear-gradient(90deg,var(--card) 25%,var(--bg) 37%,var(--card) 63%);
+  background-size:400% 100%;animation:sh 1.3s ease infinite}
+.skel-tile{height:98px;border-radius:var(--r)}
+.skel-card{height:190px;border-radius:var(--r);margin-bottom:14px}
+.skel-plot{height:280px;border-radius:var(--r);margin-bottom:14px}
+@media (max-width:560px){
+  .skel-tile{height:88px}
+  .skel-plot{height:220px}
+}
+
+/* 3) 结果图统一“画框”：白底 PNG 在深色主题下不再贴边突兀 */
+a#figLink, a#stabLink, #nichLink{
+  display:block; padding:8px; border-radius:var(--r);
+  background:var(--bg); box-shadow:inset 0 0 0 1px var(--line);
+}
+a#figLink img, a#stabLink img, #nichLink img{border-radius:10px; box-shadow:none}
+
+/* 4) 键盘可见焦点：不改变鼠标操作观感，只用 :focus-visible */
+.chip:focus-visible, button:focus-visible, a:focus-visible,
+select:focus-visible, summary:focus-visible{
+  outline:2px solid var(--accent); outline-offset:2px;
+}
+
+/* 5) 主按钮忙碌态 */
+button.primary[data-busy="1"]{cursor:progress;filter:saturate(.85)}
+
+/* 7) 窄屏：按钮与状态文字改竖排，避免状态文字被挤出屏幕 */
+@media (max-width:560px){
+  .actions{flex-direction:column; align-items:stretch; gap:6px}
+  .actions button.primary{flex:0 0 auto; width:100%}
+  .actions #msg{min-height:0; overflow-wrap:anywhere}
+}
+
+/* 8) 结果章节导航：长页面快速跳转（sticky 在顶部导航下方） */
+.secnav{position:sticky; top:56px; z-index:30; margin:-4px -2px 12px;
+  padding:7px 2px; background:var(--bg); border-bottom:1px solid var(--line);
+  overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch}
+.secnav[hidden]{display:none}
+.secnav::-webkit-scrollbar{display:none}
+.secnav-box{display:flex; gap:6px; width:max-content; padding:0 2px}
+.secnav .chip{flex:0 0 auto; font-size:12px; padding:5px 11px; background:var(--card);
+  white-space:nowrap}
+.secnav .chip.on{color:#fff; background:var(--accent); border-color:var(--accent)}
+#tiles, section.card[id]{scroll-margin-top:112px}
+@media (max-width:560px){
+  .secnav{top:48px; margin-bottom:10px}
+  .secnav .chip{font-size:11.5px; padding:5px 10px}
+  #tiles, section.card[id]{scroll-margin-top:100px}
+}
+
+/* 6) 尊重“减少动态效果”系统设置 */
+@media (prefers-reduced-motion: reduce){
+  .skel{animation:none}
+  *{scroll-behavior:auto !important}
+}
+
+/* 9) 交互动作提示 chip：把“点/拖/滚”这类动作从正文里拎出来 */
+.g{display:inline-block; padding:0 6px; border-radius:999px; font-style:normal;
+  font-size:12px; line-height:1.7; margin:0 1px; color:var(--accent);
+  background:color-mix(in srgb, var(--accent) 11%, transparent);
+  border:1px solid color-mix(in srgb, var(--accent) 22%, transparent)}
+#nyqRead .g{vertical-align:baseline}
+
+/* 10) 打印 / 导出 PDF：只留结果区，去掉输入、导航与控件 */
+@media print{
+  html, html[data-theme="dark"], html[data-theme="light"], body{
+    --bg:#fff !important; --card:#fff !important; --ink:#111 !important;
+    --muted:#55606e !important; --line:#dfe3e8 !important; --accent:#2f6bf6 !important;
+    --good:#0d9458 !important; --warn:#b06f00 !important; --bad:#c02b3a !important;
+    background:#fff !important;
+  }
+  header, nav.topnav, #secnav, #view-tools, #inputCard, .actions, .chips,
+  .card .chip, .zoom-inline, #theme, .sel-nl-wrap, #skel{display:none !important}
+  .wrap{max-width:none; padding:0}
+  .view[hidden]{display:none !important}
+  #result{display:block !important}
+  .card{box-shadow:none; border:1px solid #d6dbe3; break-inside:avoid; page-break-inside:avoid;
+    margin-bottom:10px}
+  .tile{break-inside:avoid; box-shadow:none}
+  input[type="range"], .card select{display:none !important}
+  /* 示波器是 canvas 交互图，打印不出来也读不清，报告里用实时联动的阶跃/Bode 代替 */
+  #scopeCard{display:none !important}
+  .tiles{grid-template-columns:repeat(3, 1fr)}
+  .live-grid, .m4-grid, .phase-grid, .rl-grid, .nyq-grid{grid-template-columns:1fr 1fr}
+  details{display:block}
+  details > summary{display:none}
+  a{color:inherit; text-decoration:none}
+  .g{border:0; padding:0; background:none}
+  @page{margin:12mm}
+}
+
+/* 11) 工具箱·示例页：示例做成卡片，点一下回填并重算 */
+.ex-list{display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:10px; margin-top:10px}
+.ex-item{display:flex; flex-direction:column; gap:4px; text-align:left; cursor:pointer;
+  padding:12px 14px; font:inherit; color:var(--ink); background:var(--card);
+  border:1px solid var(--line); border-radius:var(--r); transition:border-color .15s, transform .15s}
+.ex-item:hover{border-color:var(--accent); transform:translateY(-1px)}
+.ex-item:active{transform:none}
+.ex-name{font-weight:600; font-size:14px}
+.ex-desc{font-size:12.5px; color:var(--muted); line-height:1.6}
+.ex-args{font-family:ui-monospace, "SFMono-Regular", Consolas, monospace; font-size:11.5px;
+  color:var(--muted); overflow-wrap:anywhere}
+@media (max-width:560px){ .ex-list{grid-template-columns:1fr} }

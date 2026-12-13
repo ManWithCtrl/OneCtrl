@@ -25,13 +25,13 @@
     <button id="theme" title="切换深浅色">◐</button>
   </header>
 
-  <nav class="topnav" id="nav">
-    <button type="button" class="chip on" data-view="analysis">分析</button>
-    <button type="button" class="chip" data-view="tools">工具箱</button>
+  <nav class="topnav" id="nav" aria-label="视图切换">
+    <button type="button" class="chip on" data-view="analysis" aria-pressed="true">分析</button>
+    <button type="button" class="chip" data-view="tools" aria-pressed="false">工具箱</button>
   </nav>
 
   <section class="view" id="view-analysis">
-    <section class="card">
+    <section class="card" id="inputCard">
       <div class="field">
         <label><b>原开环 G₀(s)</b><i>普通表达式或 LaTeX</i></label>
         <input id="g0" type="text" spellcheck="false" autocapitalize="off" autocorrect="off"
@@ -50,27 +50,28 @@
       </div>
       <div class="actions">
         <button class="primary" id="btn">开始分析</button>
-        <div id="msg"></div>
-      </div>
-      <div class="chips">
-        <span class="chip" data-g0="100*(0.1s+1)/((s+1)*(0.2s+1)*(0.02s+1))" data-gc="(s/12.12+1)/(s/70.34+1)" data-t="">示例① 超前</span>
-        <span class="chip" data-g0="10*(s/2+1)/(s*(s+1)*(s/20+1))" data-gc="2*(s+1)/(2s+1)" data-t="">示例② 滞后</span>
-        <span class="chip" data-g0="10*(s/2+1)/(s*(s+1)*(s/20+1))" data-gc="2*(10s+1)/(20s+1)" data-t="">示例③ 窄带滞后</span>
-        <span class="chip" data-g0="10/(s*(s+1))" data-gc="" data-t="">示例④ 只看原系统</span>
-        <span class="chip" data-g0="\\frac{10}{s(s+1)}" data-gc="\\frac{2s+1}{0.5s+1}" data-t="">示例⑤ LaTeX</span>
-        <span class="chip" data-g0="10/(s*(s+1))" data-gc="(z-0.8)/(z-0.3)" data-t="0.1">示例⑥ 离散 D(z)</span>
-      </div>
-      <div class="hint">
-        支持 <code>s^2</code>、<code>0.5s</code>、<code>2s+1</code>，也支持 <code>\frac{a}{b}</code>；
-        离散模式默认零阶保持，写成 z 的 D(z) 直接用，写成 s 的 D(s) 自动双线性变换。
+        <div id="msg" role="status" aria-live="polite"></div>
       </div>
     </section>
 
+    <div class="skel-wrap" id="skel" hidden aria-hidden="true">
+      <div class="skel-tiles">
+        <div class="skel skel-tile"></div><div class="skel skel-tile"></div>
+        <div class="skel skel-tile"></div><div class="skel skel-tile"></div>
+        <div class="skel skel-tile"></div><div class="skel skel-tile"></div>
+      </div>
+      <div class="skel skel-card"></div>
+      <div class="skel skel-plot"></div>
+    </div>
+
     <section id="result" hidden>
+      <nav class="secnav" id="secnav" hidden aria-label="结果章节导航">
+        <div class="secnav-box" id="secnavBox"></div>
+      </nav>
       <div class="tiles" id="tiles"></div>
       <section class="card" id="fxCard" hidden>
         <div class="sec-title">公式回显 <span id="fxNote"></span>
-          <span class="switch" id="fxSwitch">
+          <span class="switch" id="fxSwitch" role="group" aria-label="公式显示形式">
             <button type="button" class="chip on" data-fx="factor">零极点形式</button>
             <button type="button" class="chip" data-fx="poly">多项式形式</button>
           </span>
@@ -89,7 +90,7 @@
             <div class="hint" id="liveNote">连续线性 · 单位负反馈</div>
           </div>
           <label class="live-gain">预览增益
-            <input id="liveK" type="range" min="0.1" max="5" step="0.01" value="1">
+            <input id="liveK" type="range" min="0.1" max="5" step="0.01" value="1" aria-label="预览增益">
             <b id="liveKv">×1.00</b>
           </label>
         </div>
@@ -188,7 +189,7 @@
               <option value="cl">闭环 Φ(s)</option>
               <option value="ol">开环 G₀(s)</option>
             </select>
-            <label>视野 ±<input id="phaseR" type="range" min="1" max="6" step="0.5" value="2.5"><b id="phaseRv">±2.5</b></label>
+            <label>视野 ±<input id="phaseR" type="range" min="1" max="6" step="0.5" value="2.5" aria-label="相平面视野"><b id="phaseRv">±2.5</b></label>
             <button type="button" class="chip" id="phaseReset">重置轨迹</button>
           </div>
         </div>
@@ -198,7 +199,7 @@
           </div>
           <div class="phase-side">
             <div id="phaseInfo"></div>
-            <div class="hint">横轴为 x，纵轴为 ẋ/ωₙ；点击图内任意点添加一条轨迹，拖动“视野”缩放。橙色为重点查看的轨迹。</div>
+            <div class="hint">横轴为 x，纵轴为 ẋ/ωₙ；<span class="g">点击图内任意点</span>添加一条轨迹，<span class="g">拖动「视野」</span>缩放。橙色为重点查看的轨迹。</div>
           </div>
         </div>
       </section>
@@ -209,7 +210,7 @@
             <div class="hint" id="rlNote"></div>
           </div>
           <div class="phase-tools">
-            <label>增益 <input id="rlK" type="range" min="0" max="1000" step="1" value="400"><b id="rlKv">K=1.00</b></label>
+            <label>增益 <input id="rlK" type="range" min="0" max="1000" step="1" value="400" aria-label="根轨迹增益 K"><b id="rlKv">K=1.00</b></label>
             <button type="button" class="chip" id="rlReset">重置</button>
           </div>
         </div>
@@ -231,7 +232,7 @@
           </div>
           <div class="phase-tools">
             <label class="zoom-inline">增益 K
-            <input id="nyqK" type="range" min="0" max="1000" step="1" value="500">
+            <input id="nyqK" type="range" min="0" max="1000" step="1" value="500" aria-label="Nyquist 增益 K">
             <b id="nyqKv">K=1.00</b>
           </label>
           <button type="button" class="chip" id="nyqReset">回到初始视野</button>
@@ -241,7 +242,7 @@
           <svg id="nyqSvg" viewBox="0 0 360 360" role="img" aria-label="Nyquist 交互图"></svg>
         </div>
         <div class="nyq-foot">
-          <span id="nyqRead">拖动画面平移，滚轮或双指缩放；红点为 (−1,j0)。</span>
+          <span id="nyqRead"><span class="g">拖动</span>平移，<span class="g">滚轮 / 双指</span>缩放；红点为 (−1,j0)。</span>
           <span class="hint">判据图同时保留在稳定性判据卡中。</span>
         </div>
       </section>
@@ -249,7 +250,7 @@
         <div class="sec-title">串联校正（自动识别） <span id="compNote"></span></div>
         <div class="comp-body" id="compBody"></div>
       </section>
-      <section class="card">
+      <section class="card" id="curveCard">
         <div class="sec-title">曲线 <span id="figNote"></span></div>
         <div class="opts">
           <label>第 (d) 面板
@@ -296,7 +297,7 @@
       </section>
 
       <section class="card" id="stabCard" hidden>
-        <div class="sec-title">稳定性判据 <span id="stabNote"></span><label class="zoom-inline" id="nyqZoomWrap">Nyquist 视野 <input id="nyqZoom" type="range" min="10" max="1000" step="10" value="500"><b id="nyqZoomv">×1.0</b></label></div>
+        <div class="sec-title">稳定性判据 <span id="stabNote"></span><label class="zoom-inline" id="nyqZoomWrap">Nyquist 视野 <input id="nyqZoom" type="range" min="10" max="1000" step="10" value="500" aria-label="Nyquist 视野缩放"><b id="nyqZoomv">×1.0</b></label></div>
         <div class="stab-text" id="stabText"></div>
         <a id="stabLink" target="_blank" rel="noopener" title="点开看大图"><img id="fig2" alt="稳定性判据图"></a>
         <div id="stabsM" class="figs-m" hidden></div>
@@ -311,9 +312,10 @@
 
   <section class="view" id="view-tools" hidden>
     <section class="card" id="toolCard">
-      <div class="sec-title">工具箱 <span>换算 · 设计 · 速查</span></div>
-      <div class="tool-tabs" id="toolTabs">
-        <button type="button" class="chip on" data-tool="second">二阶指标</button>
+      <div class="sec-title">工具箱 <span>示例 · 换算 · 设计 · 速查</span></div>
+      <div class="tool-tabs" id="toolTabs" role="group" aria-label="工具箱分页">
+        <button type="button" class="chip on" data-tool="examples">示例</button>
+          <button type="button" class="chip" data-tool="second">二阶指标</button>
         <button type="button" class="chip" data-tool="leadlag">超前 / 滞后</button>
         <button type="button" class="chip" data-tool="ess">稳态误差</button>
         <button type="button" class="chip" data-tool="conv">指标换算</button>
@@ -322,7 +324,45 @@
         <button type="button" class="chip" data-tool="zmap">s ↔ z</button>
       </div>
 
-      <div class="tool-pane on" id="tool-second">
+      <div class="tool-pane on" id="tool-examples">
+        <h3>示例参数</h3>
+        <p class="hint">点任一示例 → 自动载入到「分析」页并重算。输入支持 <code>s^2</code>、<code>0.5s</code>、
+          <code>2s+1</code>、<code>\frac{a}{b}</code>；离散模式默认零阶保持，写成 z 的 D(z) 直接用，
+          写成 s 的 D(s) 自动双线性变换。</p>
+        <div class="ex-list" id="exList">
+          <button type="button" class="ex-item" data-g0="100*(0.1s+1)/((s+1)*(0.2s+1)*(0.02s+1))" data-gc="(s/12.12+1)/(s/70.34+1)" data-t="">
+            <span class="ex-name">① 超前校正</span>
+            <span class="ex-desc">原系统 3 个极点，用超前环节抬高相角裕度</span>
+            <span class="ex-args">Gc = (s/12.12+1)/(s/70.34+1)</span>
+          </button>
+          <button type="button" class="ex-item" data-g0="10*(s/2+1)/(s*(s+1)*(s/20+1))" data-gc="2*(s+1)/(2s+1)" data-t="">
+            <span class="ex-name">② 滞后校正</span>
+            <span class="ex-desc">中频段增益偏高，用滞后环节压低高频增益</span>
+            <span class="ex-args">Gc = 2*(s+1)/(2s+1)</span>
+          </button>
+          <button type="button" class="ex-item" data-g0="10*(s/2+1)/(s*(s+1)*(s/20+1))" data-gc="2*(10s+1)/(20s+1)" data-t="">
+            <span class="ex-name">③ 窄带滞后</span>
+            <span class="ex-desc">零极点靠得很近，只在高频段衰减</span>
+            <span class="ex-args">Gc = 2*(10s+1)/(20s+1)</span>
+          </button>
+          <button type="button" class="ex-item" data-g0="10/(s*(s+1))" data-gc="" data-t="">
+            <span class="ex-name">④ 只看原系统</span>
+            <span class="ex-desc">不加校正的对照组，方便比较校正前后</span>
+            <span class="ex-args">Gc 留空 = 单位反馈原系统</span>
+          </button>
+          <button type="button" class="ex-item" data-g0="\frac{10}{s(s+1)}" data-gc="\frac{2s+1}{0.5s+1}" data-t="">
+            <span class="ex-name">⑤ LaTeX 写法</span>
+            <span class="ex-desc">整段 LaTeX 也能直接粘进来</span>
+            <span class="ex-args">G₀ = \frac{10}{s(s+1)}</span>
+          </button>
+          <button type="button" class="ex-item" data-g0="10/(s*(s+1))" data-gc="(z-0.8)/(z-0.3)" data-t="0.1">
+            <span class="ex-name">⑥ 离散 D(z)</span>
+            <span class="ex-desc">数字控制器 + 零阶保持，T = 0.1 s</span>
+            <span class="ex-args">D(z) = (z-0.8)/(z-0.3)</span>
+          </button>
+        </div>
+      </div>
+      <div class="tool-pane" id="tool-second">
         <div class="tool-grid">
           <label>阻尼比 ζ（ξ）<input type="number" id="t-zeta" step="0.05" min="0.01" max="1.5" value="0.5"></label>
           <label>自然频率 ω<sub>n</sub> (rad/s)<input type="number" id="t-wn" step="1" min="0.01" value="10"></label>

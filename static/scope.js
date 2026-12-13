@@ -41,7 +41,7 @@
     if (w === lastW && CTX) return true;
     lastW = w;
     W = w;
-    H = window.innerWidth <= 700 ? 240 : Math.min(380, Math.max(260, Math.round(W * 0.42)));
+    H = Math.min(380, Math.max(240, Math.round(W * 0.42)));
     DPR = window.devicePixelRatio || 1;
     CV.width = Math.round(W * DPR);
     CV.height = Math.round(H * DPR);

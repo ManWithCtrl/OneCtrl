@@ -16,7 +16,10 @@ const root = document.documentElement;
       : matchMedia('(prefers-color-scheme: dark)').matches;
     root.dataset.theme = dark ? 'light' : 'dark';
     localStorage.setItem('cc-theme', root.dataset.theme);
+    $('theme').setAttribute('aria-label',
+      root.dataset.theme === 'dark' ? '切换到浅色主题' : '切换到深色主题');
   };
+  $('theme').setAttribute('aria-label', '切换深浅色主题');
 })();
 
 /* ---------- 页面切换 ---------- */
@@ -24,8 +27,11 @@ const VIEWS = ['analysis', 'tools'];
 function setView(v, push){
   if (!VIEWS.includes(v)) v = 'analysis';
   VIEWS.forEach(x => { const el = $('view-' + x); if (el) el.hidden = x !== v; });
-  document.querySelectorAll('#nav .chip').forEach(b =>
-    b.classList.toggle('on', b.dataset.view === v));
+  document.querySelectorAll('#nav .chip').forEach(b => {
+    const on = b.dataset.view === v;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
   window.scrollTo(0, 0);
   if (v === 'analysis' && $('fxCard') && !$('fxCard').hidden)
     requestAnimationFrame(() => syncFxOverflow());
@@ -606,7 +612,11 @@ function initNyq(){
 
 function toolInit(){
   document.querySelectorAll('#toolTabs .chip').forEach(b => b.onclick = () => {
-    document.querySelectorAll('#toolTabs .chip').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('#toolTabs .chip').forEach(x => {
+      const on = x === b;
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
     document.querySelectorAll('.tool-pane').forEach(p =>
       p.classList.toggle('on', p.id === 'tool-' + b.dataset.tool));
     if (b.dataset.tool === 'freq') freqOut();
@@ -645,7 +655,11 @@ function toolInit(){
   };
   document.querySelectorAll('#fxSwitch .chip').forEach(b => b.onclick = () => {
     FXMODE = b.dataset.fx === 'poly' ? 'poly' : 'factor';
-    document.querySelectorAll('#fxSwitch .chip').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('#fxSwitch .chip').forEach(x => {
+      const on = x === b;
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
     paintFormula();
   });
   secondOut(); llOut(); essOut(); convOut(); zOut(); freqOut(); expectOut();
@@ -700,7 +714,11 @@ async function run(){
   const nlM = ($('nlM') || {}).value || '1';
   const nla = ($('nla') || {}).value || '1';
   if (!g0){ msg('请先填原开环 G₀', 'err'); $('g0').focus(); return; }
-  $('btn').disabled = true; msg('计算中…');
+  const btn = $('btn'), skel = $('skel');
+  btn.disabled = true; btn.dataset.busy = '1'; btn.textContent = '分析中…';
+  if (skel) skel.hidden = false;
+  $('result').setAttribute('aria-busy', 'true');
+  msg('计算中…');
   const t0 = performance.now();
   try{
     const payload = JSON.stringify({g0, gc, T, panel, nl, kind, nlM, nla, nz: NYQ_ZOOM, w: window.innerWidth});
@@ -788,10 +806,13 @@ async function run(){
 
     const q = new URLSearchParams({g0, gc, t:T, panel, nl, kind, nlM, nla, nz: NYQ_ZOOM.toFixed(2)});
     history.replaceState(null, '', '?' + q.toString() + (location.hash || ''));
+    buildSecNav();
   }catch(e){
     msg('连不上服务：' + e, 'err');
   }finally{
-    $('btn').disabled = false;
+    btn.disabled = false; delete btn.dataset.busy; btn.textContent = '开始分析';
+    if (skel) skel.hidden = true;
+    $('result').removeAttribute('aria-busy');
   }
 }
 
@@ -801,13 +822,15 @@ $('btn').onclick = run;
   const el = $(id);
   if (el) el.addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
 });
-document.querySelectorAll('.chips .chip').forEach(c => c.onclick = () => {
-  $('g0').value = c.dataset.g0; $('gc').value = c.dataset.gc; $('T').value = c.dataset.t;
+document.querySelectorAll('#exList .ex-item').forEach(it => it.onclick = () => {
+  $('g0').value = it.dataset.g0; $('gc').value = it.dataset.gc; $('T').value = it.dataset.t;
+  setView('analysis');
   run();
 });
 toolInit();
 initNyq();
 initView();
+initRangeAria();
 
 /* 从 URL 恢复 */
 (function(){
@@ -840,6 +863,62 @@ initView();
   if (q.has('g0') || q.has('auto')) setTimeout(run, 80);
   else setTimeout(run, 250);   // 首次打开直接算一遍默认例子
 })();
+
+/* ---------- 结果章节导航 ---------- */
+let SEC_OBS = null;
+function buildSecNav(){
+  const nav = $('secnav'), box = $('secnavBox');
+  if (!nav || !box) return;
+  const items = [
+    ['指标','tiles'], ['公式','fxCard'], ['校正','compCard'], ['联动','liveCard'],
+    ['正弦','m4Card'], ['示波器','scopeCard'], ['相平面','phaseCard'],
+    ['根轨迹','rlCard'], ['Nyquist','nyqCard'], ['曲线','curveCard'], ['稳定性','stabCard']
+  ];
+  const vis = items.map(([t,id]) => [t, $(id)]).filter(([,el]) => el && !el.hidden);
+  if (vis.length < 3){ nav.hidden = true; return; }
+  box.innerHTML = vis.map(([t,el], i) =>
+    `<button type="button" class="chip${i === 0 ? ' on' : ''}" data-sec="${el.id}"`
+    + ` aria-pressed="${i === 0 ? 'true' : 'false'}">${t}</button>`).join('');
+  nav.hidden = false;
+  box.querySelectorAll('.chip').forEach(b => {
+    b.onclick = () => {
+      const el = $(b.dataset.sec);
+      if (el) el.scrollIntoView({behavior:'smooth', block:'start'});
+    };
+  });
+  if (SEC_OBS) SEC_OBS.disconnect();
+  SEC_OBS = new IntersectionObserver(ents => {
+    ents.forEach(e => {
+      if (!e.isIntersecting) return;
+      box.querySelectorAll('.chip').forEach(c => {
+        const on = c.dataset.sec === e.target.id;
+        c.classList.toggle('on', on);
+        c.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    });
+  }, {rootMargin:'-120px 0px -55% 0px', threshold:0});
+  vis.forEach(([,el]) => SEC_OBS.observe(el));
+}
+
+/* ---------- 滑杆无障碍值 ---------- */
+function syncRangeText(s){
+  if (!s || s.type !== 'range') return;
+  const holder = s.closest('label') || s.parentElement;
+  const b = holder ? holder.querySelector('b') : null;
+  s.setAttribute('aria-valuenow', s.value);
+  s.setAttribute('aria-valuetext', (b && b.textContent.trim()) || s.value);
+}
+function initRangeAria(){
+  document.querySelectorAll('input[type="range"]').forEach(syncRangeText);
+  document.addEventListener('input', e => {
+    const t = e.target;
+    if (t && t.type === 'range') setTimeout(() => syncRangeText(t), 0);
+  }, true);
+  document.addEventListener('change', e => {
+    const t = e.target;
+    if (t && t.type === 'range') setTimeout(() => syncRangeText(t), 0);
+  }, true);
+}
 
 window.addEventListener('DOMContentLoaded', function(){
 try{
