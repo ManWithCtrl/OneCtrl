@@ -137,7 +137,7 @@
     const read = $('bodeRead');
     if (!read) return;
     const c = S.cross || {};
-    const t = '移动/拖动查看读数　ω<sub>c</sub>=' + fmt(c.wc, 2) + ' rad/s　γ=' + fmt(c.pm, 1) + '°';
+    const t = 'ω<sub>c</sub>=' + fmt(c.wc, 2) + ' rad/s　γ=' + fmt(c.pm, 1) + '°';
     read.innerHTML = t;
     if (S.bodeCur) S.bodeCur.g.setAttribute('visibility', 'hidden');
   }
@@ -258,13 +258,9 @@
     if (!el) return;
     let s = S.marginal
       ? '⚠ 闭环临界稳定（极点落在虚轴/原点）· 阶跃响应不收敛，时域指标不显示'
-      : '连续线性 · 单位负反馈 · 拖动 K 或曲线实时预览';
-    if (S.gain !== 1) s = '预览增益 ×' + S.gain.toFixed(2) + '（仅本卡，不改输入框）'
+      : '';
+    if (S.gain !== 1) s = '预览增益 ×' + S.gain.toFixed(2)
       + (S.marginal ? ' · ⚠ 临界稳定' : '');
-    if (S.gain === 1 && S.model.wc && isFinite(S.model.wc) && S.cross && isFinite(S.cross.wc)) {
-      const rel = Math.abs(S.cross.wc - S.model.wc) / Math.max(1e-9, S.model.wc);
-      if (rel < 2e-3) s += ' · 已与内核校验';
-    }
     el.textContent = s;
   }
 

@@ -252,8 +252,8 @@
     const el = $('m4Note');
     if (!el) return;
     el.textContent = S.gain === 1
-      ? '拖动上方 Bode 游标，正弦稳态随频率变化；另一栏用主导极点近似对照阶跃。'
-      : '预览增益 ×' + S.gain.toFixed(2) + '（仅本卡，不改输入框）';
+      ? ''
+      : '预览增益 ×' + S.gain.toFixed(2);
   }
 
   function compute() {

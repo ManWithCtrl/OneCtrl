@@ -340,7 +340,7 @@
 
     var read = $('nyqRead');
     if (read) {
-      var msg = '拖动平移 · 滚轮/二指缩放 · K=' + fmt(S.K, 2) + ' · 视野约 ±' + fmt(S.R, 3);
+      var msg = 'K=' + fmt(S.K, 2) + ' · 视野约 ±' + fmt(S.R, 3);
       if (S.dfKind) {
         var cyc = S.dfCycles || [];
         msg += cyc.length ? ' · 自振点 ' + cyc.map(function (c) {

@@ -198,7 +198,7 @@
     }
     var c = $('scopeCursor');
     if (!c) return;
-    if (S.cursor == null || !S.n) { c.textContent = '移动指针查看读数'; return; }
+    if (S.cursor == null || !S.n) { c.textContent = ''; return; }
     var i = Math.min(S.cursor, S.n - 1);
     c.textContent = 't ' + num(S.t[i], 3) + ' s   r ' + num(S.r[i], 3) +
       '   c ' + num(S.c[i], 3) + '   e ' + num(S.e[i], 3);

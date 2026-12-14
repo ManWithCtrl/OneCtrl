@@ -113,7 +113,7 @@ function paintFormula(){
   $('fxBody').innerHTML = FX.rows.map(r =>
     `<div class="fx-row">
        <div class="fx-label">${esc(r.label)}</div>
-       <div class="fx-more" hidden>↔ 左右滑动查看完整公式</div>
+       <div class="fx-more" hidden>↔</div>
        <div class="fx-math">${r[key] || ''}</div>
        <div class="fx-note">${esc(r.note || '')}</div>
      </div>`).join('');

@@ -356,7 +356,7 @@
     card.hidden = false;
     drawStatic();
     const note = $('rlNote');
-    if (note) note.textContent = '开环 ' + S.poles.length + ' 极点 / ' + S.zeros.length + ' 零点 · K = 0.01…1000 · 拖动 K 调增益，拖动空白平移';
+    if (note) note.textContent = '开环 ' + S.poles.length + ' 极点 / ' + S.zeros.length + ' 零点 · K = 0.01…1000';
   }
 
   function kToSlider(k) {

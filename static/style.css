@@ -715,10 +715,7 @@ button.primary[data-busy="1"]{cursor:progress;filter:saturate(.85)}
 @media (max-width:560px){ .ex-list{grid-template-columns:1fr} }
 
 /* 12) 手机端：图表不再压到 300px，卡片内左右滑动查看完整图 */
-.h-scroll-hint{display:none; align-items:center; gap:6px; margin:8px 0 0;
-  font-size:11.5px; color:var(--muted)}
 @media (max-width:760px){
-  .h-scroll-hint{display:flex}
   .live-grid, .m4-grid, .phase-grid, .rl-grid{
     grid-template-columns:1fr;
     overflow-x:auto; overflow-y:hidden;
@@ -738,3 +735,6 @@ button.primary[data-busy="1"]{cursor:progress;filter:saturate(.85)}
   /* 触摸时把横向手势让给滚动容器，否则 svg 会吃掉滑动 */
   .live-panel svg, .m4-panel svg, .rl-grid svg, .phase-grid canvas{touch-action:pan-x pan-y}
 }
+
+/* 13) 空提示不占位：让内容自己说话时才留文字 */
+.hint:empty, .live-tag:empty{display:none}
